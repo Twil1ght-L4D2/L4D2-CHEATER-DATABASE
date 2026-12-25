@@ -547,7 +547,7 @@
   </div>
 
   <div class="controls controls-sticky" id="controls">
-    <input type="text" id="search" placeholder="Search by name or ID...">
+    <input type="text" id="search" placeholder="Search by name, Steam ID or profile URL...">
     <select id="filter-status">
       <option value="all">All statuses</option>
       <option value="confirmed">Confirmed only</option>
@@ -671,6 +671,16 @@ function countUp(el, target){
   requestAnimationFrame(tick);
 }
 
+function steamId64(steamId){
+  const parts = (steamId || '').split(':');
+  if(parts.length !== 3) return '';
+  try{
+    return (BigInt(parts[2]) * 2n + 76561197960265728n + BigInt(parts[1])).toString();
+  }catch(e){
+    return '';
+  }
+}
+
 function sortCases(list, mode){
   const sorted = [...list];
   const dateVal = c => (c.date_reported && c.date_reported !== 'Unknown') ? new Date(c.date_reported).getTime() : -Infinity;
@@ -691,9 +701,9 @@ function render(){
 
   let filtered = allCases.filter(c => {
     const matchesTab = c.category === activeTab;
-    const matchesQ = !q || c.ign.toLowerCase().includes(q) || (c.steam_id || '').toLowerCase().includes(q);
+    const matchesQ = !q || c.ign.toLowerCase().includes(q) || (c.steam_id || '').toLowerCase().includes(q) || steamId64(c.steam_id).includes(q) || (c.profile_url || '').toLowerCase().includes(q);
     const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
-    const matchesType = typeFilter === 'all' || c.cheat_type === typeFilter;
+    const matchesType = typeFilter === 'all' || (c.cheat_type || '').split(',').map(t => t.trim()).includes(typeFilter);
     return matchesTab && matchesQ && matchesStatus && matchesType;
   });
 
@@ -722,7 +732,7 @@ function render(){
       <div class="case-body">
         <div class="case-id">ID: ${c.case_id}</div>
         <div class="id-row">
-          <span>SteamID64:</span>
+          <span>Steam ID:</span>
           <span class="val">${highlight(c.steam_id || 'N/A', q)}</span>
           ${c.steam_id ? `<button class="copy-id" data-copy="${escapeAttr(c.steam_id)}" title="Copy SteamID">copy</button>` : ''}
         </div>
@@ -767,7 +777,7 @@ function updateStats(){
 
 function populateTypeFilter(){
   const scoped = allCases.filter(c => c.category === activeTab);
-  const types = [...new Set(scoped.map(c => c.cheat_type))].sort();
+  const types = [...new Set(scoped.flatMap(c => (c.cheat_type || '').split(',').map(t => t.trim()).filter(Boolean)))].sort();
   const sel = document.getElementById('filter-type');
   sel.innerHTML = '<option value="all">All cheat types</option>';
   types.forEach(t => {
