@@ -2044,5 +2044,16 @@
     "status": "confirmed",
     "date_reported": "2026-10-26",
     "evidence_url": ""
+  },
+  {
+    "case_id": "CASE-0187",
+    "category": "community",
+    "ign": "Knives",
+    "steam_id": "STEAM_0:1:612772442",
+    "profile_url": "https://steamcommunity.com/profiles/76561199185810613",
+    "cheat_type": "Rage-Cheat",
+    "status": "confirmed",
+    "date_reported": "2026-12-30",
+    "evidence_url": ""
   }
 ]
